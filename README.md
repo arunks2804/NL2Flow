@@ -1,36 +1,86 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# NL2Flow
 
-## Getting Started
+Convert natural language process descriptions into structured, visual workflow diagrams using a multi-agent AI pipeline.
 
-First, run the development server:
+Describe any business process in plain English — leave approval, invoice processing, IT access requests — and NL2Flow's three-agent system extracts intent, matches against built-in process templates, and generates an interactive workflow diagram with SOP export.
+
+See [PRODUCT.md](PRODUCT.md) for the full product specification.
+
+## Quick Start
+
+### Prerequisites
+- Node.js 18+
+- One of: [Ollama](https://ollama.ai) running locally, an Anthropic API key, or an OpenAI API key
+
+### Install
 
 ```bash
+git clone https://github.com/arunks2804/NL2Flow.git
+cd NL2Flow
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Configure AI Provider
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Select your provider on the home screen:
 
-## Learn More
+| Provider | Model example | API Key |
+|---|---|---|
+| Ollama | `mistral` | None (runs locally) |
+| Claude | `claude-sonnet-4-6` | Anthropic API key |
+| OpenAI | `gpt-4o` | OpenAI API key |
 
-To learn more about Next.js, take a look at the following resources:
+API keys are stored in `localStorage` only — never sent to any server other than the provider's own API.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## How It Works
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Three agents run in sequence, each requiring your approval before the next begins:
 
-## Deploy on Vercel
+1. **Context Agent** — Extracts goal, trigger, domain, stakeholders, constraints, and edge cases from your description. Asks follow-up questions if anything is unclear.
+2. **Knowledge Agent** — Scores 12 built-in workflow templates against your context and presents the top matches.
+3. **Orchestrator Agent** — Uses the best-matching template as a starting point and generates a customised workflow graph using the LLM.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```
+User Description → Context → Knowledge → Orchestrator → Interactive Diagram
+                       ↑          ↑             ↑
+                  Human approval at each checkpoint
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Project Structure
+
+```
+NL2Flow/
+├── agents/
+│   ├── context-agent.ts       # Extracts structured context from description
+│   ├── knowledge-agent.ts     # Scores and matches workflow templates
+│   └── orchestrator.ts        # Plans and generates the workflow graph
+├── app/
+│   ├── api/workflow/          # Next.js API routes
+│   ├── page.tsx               # Home / input page
+│   └── workflow/[id]/page.tsx # Session page (agent thread + diagram)
+├── components/
+│   ├── CheckpointCard.tsx     # Per-agent approval UI
+│   └── WorkflowGraph.tsx      # React Flow diagram with dagre layout
+├── db/
+│   ├── client.ts              # SQLite wrapper (better-sqlite3)
+│   └── seeds.ts               # 12 workflow templates
+├── lib/
+│   ├── models.ts              # Multi-provider LLM client
+│   └── db-init.ts             # Seed runner
+└── types/index.ts             # Shared TypeScript types
+```
+
+## Tech Stack
+
+- **Framework** — Next.js 14 (App Router)
+- **Database** — SQLite via better-sqlite3
+- **Diagram** — React Flow + dagre layout
+- **Validation** — Zod
+- **AI** — Ollama / Anthropic Claude / OpenAI (configurable at runtime)
+
+## License
+
+MIT © Arun Srinivas
