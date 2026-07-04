@@ -3,7 +3,7 @@ import { useState } from 'react'
 import type { AgentResult, TemplateMatch } from '@/types'
 
 interface Props {
-  agent:    'context' | 'knowledge' | 'orchestrator'
+  agent:    'context' | 'knowledge' | 'planning'
   status:   'pending' | 'awaiting_human' | 'approved'
   output:   Record<string, unknown>
   question?: string
@@ -17,7 +17,7 @@ interface Props {
 const AGENT_LABELS: Record<string, string> = {
   context:      'Context',
   knowledge:    'Pattern Matching',
-  orchestrator: 'Planning',
+  planning: 'Planning',
 }
 
 const DOMAIN_COLORS: Record<string, string> = {

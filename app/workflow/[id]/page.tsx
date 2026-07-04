@@ -9,7 +9,7 @@ const WorkflowGraphComp = dynamic(() => import('@/components/WorkflowGraph'), { 
 
 // ── types mirrored from API ────────────────────────────────────────────────────
 interface Checkpoint {
-  agent:   'context' | 'knowledge' | 'orchestrator'
+  agent:   'context' | 'knowledge' | 'planning'
   status:  'pending' | 'awaiting_human' | 'approved'
   output:  Record<string, unknown>
   question?: string
@@ -29,7 +29,7 @@ interface InstanceState {
   checkpoints: Checkpoint[]
 }
 
-const AGENT_ORDER: Array<'context' | 'knowledge' | 'orchestrator'> = ['context', 'knowledge', 'orchestrator']
+const AGENT_ORDER: Array<'context' | 'knowledge' | 'planning'> = ['context', 'knowledge', 'planning']
 
 const STATUS_LABELS: Record<string, string> = {
   running:        'Running',
@@ -50,7 +50,7 @@ function ProgressBar({ checkpoints }: { checkpoints: Checkpoint[] }) {
   const phases = [
     { key: 'context',      label: 'Context' },
     { key: 'knowledge',    label: 'Patterns' },
-    { key: 'orchestrator', label: 'Planning' },
+    { key: 'planning', label: 'Planning' },
   ] as const
   return (
     <div className="flex items-center gap-2">
@@ -139,7 +139,7 @@ export default function WorkflowSessionPage() {
       const res = await fetch(`/api/workflow/${id}/respond`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text }),
+        body: JSON.stringify({ text, model_config: { provider, model, api_key: localStorage.getItem("wb_api_key") ?? "" } }),
       })
       if (!res.ok) throw new Error(await res.text())
       await fetchState()
