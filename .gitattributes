@@ -1,0 +1,5 @@
+# Exclude frontend from language stats
+*.tsx linguist-detectable=false
+*.ts linguist-detectable=false
+frontend/** linguist-detectable=false
+app/api/** linguist-detectable=false
